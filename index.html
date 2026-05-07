@@ -434,17 +434,17 @@
       fLOCK locks in the dates, the money, and the plan — so the friend who always ends up running it can finally just enjoy the trip.
     </p>
 
-    <form class="signup reveal visible delay-2" id="waitlist-form" name="waitlist" method="POST" action="https://formsubmit.co/ajax/mcarr4412@gmail.com" onsubmit="return submitForm(event)">
-      <input type="hidden" name="_subject" value="🪶 New fLOCK waitlist signup" />
-      <input type="hidden" name="_template" value="table" />
-      <input type="hidden" name="_captcha" value="false" />
+    <form class="signup reveal visible delay-2" id="waitlist-form" name="waitlist" method="POST" action="https://api.web3forms.com/submit" onsubmit="return submitForm(event)">
+      <input type="hidden" name="access_key" value="5c163038-4a6e-4494-b531-6a144951b179" />
+      <input type="hidden" name="subject" value="🪶 New fLOCK waitlist signup" />
+      <input type="hidden" name="from_name" value="fLOCK Waitlist" />
       <input type="hidden" name="source" value="hero" />
-      <p style="display:none"><label>Don't fill this out: <input name="_honey" /></label></p>
+      <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
       <input type="email" name="email" placeholder="your@email.com" required />
       <button type="submit">Lock me in →</button>
     </form>
 
-    <p class="micro reveal visible delay-3">
+    <p class="micro reveal visible delay-2">
       <span class="dot">●</span> Early access this fall · No spam, just the launch
     </p>
   </div>
@@ -540,12 +540,12 @@
   <h2 class="reveal">Stop chasing Venmos.<br /><span class="lock-it">Lock it in.</span></h2>
   <p class="sub reveal delay-1">Early access opens this fall. The first 500 flocks travel free.</p>
 
-  <form class="signup reveal delay-2" name="waitlist" method="POST" action="https://formsubmit.co/ajax/mcarr4412@gmail.com" onsubmit="return submitForm(event)">
-    <input type="hidden" name="_subject" value="🪶 New fLOCK waitlist signup" />
-    <input type="hidden" name="_template" value="table" />
-    <input type="hidden" name="_captcha" value="false" />
+  <form class="signup reveal delay-2" name="waitlist" method="POST" action="https://api.web3forms.com/submit" onsubmit="return submitForm(event)">
+    <input type="hidden" name="access_key" value="5c163038-4a6e-4494-b531-6a144951b179" />
+    <input type="hidden" name="subject" value="🪶 New fLOCK waitlist signup" />
+    <input type="hidden" name="from_name" value="fLOCK Waitlist" />
     <input type="hidden" name="source" value="footer" />
-    <p style="display:none"><label>Don't fill this out: <input name="_honey" /></label></p>
+    <input type="checkbox" name="botcheck" style="display:none" tabindex="-1" autocomplete="off" />
     <input type="email" name="email" placeholder="your@email.com" required />
     <button type="submit">Lock me in →</button>
   </form>
@@ -569,12 +569,13 @@
   }, { threshold: 0.1 });
   document.querySelectorAll('.reveal').forEach(el => io.observe(el));
 
-  // Form — POSTs to FormSubmit.co AJAX endpoint, then shows the locked-in state
+  // Form — POSTs to Web3Forms, then shows the locked-in state
   function submitForm(e) {
     e.preventDefault();
     const form = e.target;
     const button = form.querySelector('button');
     const originalText = button.textContent;
+    const emailInput = form.querySelector('input[name="email"]');
 
     const payload = {};
     new FormData(form).forEach((v, k) => { payload[k] = v; });
@@ -582,35 +583,39 @@
     button.disabled = true;
     button.textContent = 'Locking in…';
 
+    function reset(delay) {
+      setTimeout(() => {
+        button.textContent = originalText;
+        button.style.background = '';
+        button.disabled = false;
+      }, delay);
+    }
+
     fetch(form.action, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
       body: JSON.stringify(payload)
     })
-      .then((res) => res.json())
-      .then((data) => {
-        if (data && (data.success === 'true' || data.success === true)) {
+      .then((res) => res.json().then((data) => ({ ok: res.ok, status: res.status, data })))
+      .then(({ ok, status, data }) => {
+        if (ok && data && data.success === true) {
           button.textContent = 'Locked in ✓';
           button.style.background = 'var(--flock-teal)';
-          form.querySelector('input[name="email"]').value = '';
+          emailInput.value = '';
+          reset(2800);
         } else {
-          throw new Error(data && data.message ? data.message : 'Submit failed');
+          const msg = (data && data.message) ? data.message : ('HTTP ' + status);
+          console.error('Waitlist submit failed:', msg, data);
+          button.textContent = msg.length > 32 ? 'Error — see console' : msg;
+          button.style.background = '#dc2626';
+          reset(4500);
         }
-        setTimeout(() => {
-          button.textContent = originalText;
-          button.style.background = '';
-          button.disabled = false;
-        }, 2800);
       })
       .catch((err) => {
-        console.error(err);
-        button.textContent = 'Try again';
+        console.error('Waitlist submit network error:', err);
+        button.textContent = 'Network error — retry';
         button.style.background = '#dc2626';
-        setTimeout(() => {
-          button.textContent = originalText;
-          button.style.background = '';
-          button.disabled = false;
-        }, 2800);
+        reset(4500);
       });
 
     return false;
