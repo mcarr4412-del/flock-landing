@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>fLOCK — Group Travel. Locked In.</title>
+<meta name="description" content="The end of the group-trip group chat. fLOCK locks in the dates, the money, and the plan — so you can actually enjoy the trip." />
+
+<!-- OG / iMessage preview -->
+<meta property="og:title" content="fLOCK — Group Travel. Locked In." />
+<meta property="og:description" content="The end of the group-trip group chat." />
+<meta property="og:image" content="https://ourflock.travel/og.png" />
+<meta property="og:url" content="https://ourflock.travel" />
+<meta name="twitter:card" content="summary_large_image" />
+
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600;9..144,700&family=Inter+Tight:wght@400;500;600&display=swap" rel="stylesheet" />
+
+<style>
+  :root {
+    --flock-blue:  #2563DB;
+    --flock-amber: #F4A93C;
+    --flock-teal:  #2BB8A6;
+    --ink:    #0E1726;
+    --slate:  #475569;
+    --mist:   #E2E8F0;
+    --cloud:  #F8FAFC;
+    --paper:  #FFFFFF;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter Tight', sans-serif;
+    color: var(--ink);
+    background: var(--cloud);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Subtle grain overlay for atmosphere */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.025;
+    z-index: 1;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' /%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' /%3E%3C/svg%3E");
+  }
+
+  .display { font-family: 'Fraunces', serif; font-weight: 600; letter-spacing: -0.02em; }
+
+  /* ─── Nav ─── */
+  nav {
+    position: fixed; top: 0; left: 0; right: 0; z-index: 50;
+    padding: 20px 32px;
+    display: flex; justify-content: space-between; align-items: center;
+    backdrop-filter: blur(12px);
+    background: rgba(248, 250, 252, 0.7);
+    border-bottom: 1px solid transparent;
+    transition: border-color 0.3s;
+  }
+  nav.scrolled { border-color: var(--mist); }
+
+  .wordmark {
+    font-family: 'Fraunces', serif;
+    font-size: 22px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    color: var(--ink);
+  }
+  .wordmark .f { font-size: 0.92em; }
+  .wordmark .lock { letter-spacing: 0.12em; }
+
+  nav a.cta {
+    font-size: 14px; font-weight: 500;
+    color: var(--ink); text-decoration: none;
+    padding: 10px 18px;
+    border-radius: 999px;
+    background: var(--paper);
+    border: 1px solid var(--mist);
+    transition: all 0.2s;
+  }
+  nav a.cta:hover { border-color: var(--flock-blue); color: var(--flock-blue); }
+
+  /* ─── Hero ─── */
+  .hero {
+    min-height: 100vh;
+    padding: 140px 32px 80px;
+    max-width: 1200px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: 1.1fr 1fr;
+    gap: 80px;
+    align-items: center;
+    position: relative;
+    z-index: 2;
+  }
+
+  .hero-copy h1 {
+    font-family: 'Fraunces', serif;
+    font-weight: 600;
+    font-size: clamp(48px, 7vw, 84px);
+    line-height: 0.98;
+    letter-spacing: -0.03em;
+    color: var(--ink);
+    margin-bottom: 28px;
+  }
+  .hero-copy h1 .accent {
+    font-style: italic;
+    color: var(--flock-blue);
+    font-weight: 500;
+  }
+  .hero-copy h1 .underline-amber {
+    background-image: linear-gradient(120deg, var(--flock-amber) 0%, var(--flock-amber) 100%);
+    background-repeat: no-repeat;
+    background-size: 100% 0.18em;
+    background-position: 0 88%;
+    padding: 0 0.05em;
+  }
+
+  .hero-copy .lede {
+    font-size: 19px;
+    color: var(--slate);
+    max-width: 520px;
+    margin-bottom: 36px;
+  }
+
+  /* Form */
+  .signup {
+    display: flex;
+    gap: 8px;
+    max-width: 460px;
+    background: var(--paper);
+    padding: 6px;
+    border-radius: 999px;
+    border: 1px solid var(--mist);
+    box-shadow: 0 8px 32px rgba(14, 23, 38, 0.06);
+  }
+  .signup input {
+    flex: 1;
+    border: 0;
+    background: transparent;
+    padding: 14px 20px;
+    font: inherit;
+    font-size: 15px;
+    color: var(--ink);
+    outline: none;
+  }
+  .signup input::placeholder { color: var(--slate); }
+  .signup button {
+    border: 0;
+    background: var(--ink);
+    color: var(--paper);
+    font: inherit;
+    font-weight: 500;
+    font-size: 15px;
+    padding: 14px 24px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .signup button:hover { background: var(--flock-blue); transform: translateX(2px); }
+
+  .micro {
+    margin-top: 14px;
+    font-size: 13px;
+    color: var(--slate);
+  }
+  .micro .dot { color: var(--flock-teal); }
+
+  /* ─── V-formation logo art ─── */
+  .formation {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 1;
+    max-width: 480px;
+    margin-left: auto;
+  }
+  .formation svg { width: 100%; height: 100%; overflow: visible; }
+
+  .bird {
+    transform-origin: center;
+    animation: hover 4s ease-in-out infinite;
+  }
+  .bird.lead { animation-delay: 0s; }
+  .bird.flank-l { animation-delay: 0.3s; }
+  .bird.flank-r { animation-delay: 0.5s; }
+  .bird.outer-l { animation-delay: 0.7s; }
+  .bird.outer-r { animation-delay: 0.9s; }
+
+  @keyframes hover {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  /* ─── Section: The problem ─── */
+  .problem {
+    padding: 120px 32px;
+    max-width: 980px;
+    margin: 0 auto;
+    position: relative;
+    z-index: 2;
+  }
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.18em;
+    color: var(--flock-blue);
+    margin-bottom: 20px;
+  }
+  .problem h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: clamp(34px, 5vw, 52px);
+    line-height: 1.08;
+    letter-spacing: -0.02em;
+    margin-bottom: 60px;
+    max-width: 800px;
+  }
+  .problem h2 em {
+    color: var(--flock-amber);
+    font-style: italic;
+    font-weight: 600;
+  }
+
+  /* Group chat mockup */
+  .chat-mock {
+    background: var(--paper);
+    border-radius: 24px;
+    padding: 32px;
+    border: 1px solid var(--mist);
+    box-shadow: 0 24px 48px rgba(14, 23, 38, 0.08);
+    transform: rotate(-1.5deg);
+    max-width: 420px;
+    margin: 0 auto;
+  }
+  .chat-bubble {
+    padding: 12px 16px;
+    border-radius: 18px;
+    margin-bottom: 8px;
+    max-width: 85%;
+    font-size: 15px;
+  }
+  .chat-bubble.them {
+    background: var(--mist);
+    color: var(--ink);
+    border-bottom-left-radius: 4px;
+  }
+  .chat-bubble.you {
+    background: var(--flock-blue);
+    color: var(--paper);
+    border-bottom-right-radius: 4px;
+    margin-left: auto;
+  }
+  .chat-bubble .who {
+    display: block;
+    font-size: 11px;
+    font-weight: 600;
+    margin-bottom: 2px;
+    opacity: 0.7;
+  }
+  .chat-mock .typing {
+    color: var(--slate);
+    font-size: 13px;
+    font-style: italic;
+    margin-top: 12px;
+    text-align: center;
+  }
+
+  /* ─── How it works ─── */
+  .how {
+    padding: 120px 32px;
+    background: var(--ink);
+    color: var(--paper);
+    position: relative;
+    z-index: 2;
+    overflow: hidden;
+  }
+  .how::before {
+    content: '';
+    position: absolute;
+    top: -200px; right: -200px;
+    width: 600px; height: 600px;
+    background: radial-gradient(circle, var(--flock-blue) 0%, transparent 70%);
+    opacity: 0.25;
+    pointer-events: none;
+  }
+  .how-inner {
+    max-width: 1100px;
+    margin: 0 auto;
+    position: relative;
+  }
+  .how h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: clamp(34px, 5vw, 56px);
+    line-height: 1.05;
+    letter-spacing: -0.02em;
+    margin-bottom: 70px;
+    max-width: 720px;
+  }
+  .how .eyebrow { color: var(--flock-amber); }
+
+  .locks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+    gap: 2px;
+    background: rgba(255, 255, 255, 0.08);
+    border-radius: 24px;
+    overflow: hidden;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+  }
+  .lock-card {
+    background: var(--ink);
+    padding: 36px 32px;
+    transition: background 0.3s;
+  }
+  .lock-card:hover { background: #18223a; }
+  .lock-num {
+    font-family: 'Fraunces', serif;
+    font-size: 13px;
+    color: var(--flock-amber);
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    margin-bottom: 24px;
+  }
+  .lock-card h3 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: 26px;
+    letter-spacing: -0.01em;
+    margin-bottom: 12px;
+  }
+  .lock-card p {
+    font-size: 15px;
+    color: rgba(255, 255, 255, 0.7);
+    line-height: 1.55;
+  }
+
+  /* ─── Final CTA ─── */
+  .final {
+    padding: 140px 32px;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+  }
+  .final h2 {
+    font-family: 'Fraunces', serif;
+    font-weight: 500;
+    font-size: clamp(40px, 6vw, 72px);
+    line-height: 1.0;
+    letter-spacing: -0.025em;
+    margin-bottom: 20px;
+    max-width: 880px;
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .final h2 .lock-it {
+    background: linear-gradient(120deg, var(--flock-blue), var(--flock-teal));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    font-weight: 600;
+  }
+  .final .sub {
+    font-size: 18px;
+    color: var(--slate);
+    max-width: 540px;
+    margin: 0 auto 40px;
+  }
+  .final .signup { margin: 0 auto; }
+
+  /* ─── Footer ─── */
+  footer {
+    padding: 40px 32px 60px;
+    text-align: center;
+    color: var(--slate);
+    font-size: 13px;
+    border-top: 1px solid var(--mist);
+    position: relative;
+    z-index: 2;
+  }
+  footer .word {
+    font-family: 'Fraunces', serif;
+    font-size: 18px;
+    font-weight: 700;
+    color: var(--ink);
+    margin-bottom: 8px;
+    letter-spacing: 0.04em;
+  }
+  footer .lock { letter-spacing: 0.12em; }
+
+  /* ─── Mobile ─── */
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; gap: 48px; padding-top: 120px; }
+    .formation { max-width: 320px; margin: 0 auto; }
+    .signup { flex-direction: column; border-radius: 24px; padding: 8px; }
+    .signup input { padding: 16px 20px; }
+    .signup button { padding: 16px 24px; border-radius: 18px; }
+    nav { padding: 16px 20px; }
+    .problem, .how, .final { padding: 80px 20px; }
+    .chat-mock { transform: none; }
+  }
+
+  /* Stagger entrance */
+  .reveal { opacity: 0; transform: translateY(20px); transition: opacity 0.8s, transform 0.8s; }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .delay-1 { transition-delay: 0.1s; }
+  .delay-2 { transition-delay: 0.2s; }
+  .delay-3 { transition-delay: 0.3s; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wordmark"><span class="f">f</span><span class="lock">LOCK</span></div>
+  <a href="#join" class="cta">Join the waitlist →</a>
+</nav>
+
+<section class="hero">
+  <div class="hero-copy">
+    <h1 class="reveal visible">
+      The end of the <span class="underline-amber">group-trip</span><br />
+      group chat is <span class="accent">here.</span>
+    </h1>
+    <p class="lede reveal visible delay-1">
+      fLOCK locks in the dates, the money, and the plan — so the friend who always ends up running it can finally just enjoy the trip.
+    </p>
+
+    <form class="signup reveal visible delay-2" id="waitlist-form" name="waitlist" method="POST" action="https://formsubmit.co/ajax/mcarr4412@gmail.com" onsubmit="return submitForm(event)">
+      <input type="hidden" name="_subject" value="🪶 New fLOCK waitlist signup" />
+      <input type="hidden" name="_template" value="table" />
+      <input type="hidden" name="_captcha" value="false" />
+      <input type="hidden" name="source" value="hero" />
+      <p style="display:none"><label>Don't fill this out: <input name="_honey" /></label></p>
+      <input type="email" name="email" placeholder="your@email.com" required />
+      <button type="submit">Lock me in →</button>
+    </form>
+
+    <p class="micro reveal visible delay-3">
+      <span class="dot">●</span> Early access this fall · No spam, just the launch
+    </p>
+  </div>
+
+  <div class="formation reveal visible delay-2">
+    <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg">
+      <!-- Outer left bird (teal) -->
+      <g class="bird outer-l" transform="translate(60, 100)">
+        <path d="M 0 30 Q 20 0, 40 30 Q 60 0, 80 30 L 40 35 Z" fill="#2BB8A6" opacity="0.85" />
+      </g>
+      <!-- Flank left bird (amber) -->
+      <g class="bird flank-l" transform="translate(120, 170)">
+        <path d="M 0 35 Q 25 0, 50 35 Q 75 0, 100 35 L 50 42 Z" fill="#F4A93C" opacity="0.92" />
+      </g>
+      <!-- Lead bird (blue) — biggest, front of formation -->
+      <g class="bird lead" transform="translate(140, 240)">
+        <path d="M 0 40 Q 30 0, 60 40 Q 90 0, 120 40 L 60 50 Z" fill="#2563DB" />
+      </g>
+      <!-- Flank right bird (amber) -->
+      <g class="bird flank-r" transform="translate(180, 170)">
+        <path d="M 0 35 Q 25 0, 50 35 Q 75 0, 100 35 L 50 42 Z" fill="#F4A93C" opacity="0.92" />
+      </g>
+      <!-- Outer right bird (teal) -->
+      <g class="bird outer-r" transform="translate(260, 100)">
+        <path d="M 0 30 Q 20 0, 40 30 Q 60 0, 80 30 L 40 35 Z" fill="#2BB8A6" opacity="0.85" />
+      </g>
+    </svg>
+  </div>
+</section>
+
+<section class="problem">
+  <p class="eyebrow reveal">The problem</p>
+  <h2 class="reveal">
+    Eight people. One group chat. Three side-chats. Zero <em>actual</em> bookings.
+  </h2>
+
+  <div class="chat-mock reveal">
+    <div class="chat-bubble them"><span class="who">Sam</span>so are we doing it or??</div>
+    <div class="chat-bubble them"><span class="who">Jess</span>i sent venmo last week did u get it</div>
+    <div class="chat-bubble you"><span class="who">You</span>working on the spreadsheet rn 😩</div>
+    <div class="chat-bubble them"><span class="who">Marco</span>wait what dates again</div>
+    <div class="chat-bubble them"><span class="who">Priya</span>my husband can't do that weekend</div>
+    <p class="typing">3 people are typing…</p>
+  </div>
+</section>
+
+<section class="how">
+  <div class="how-inner">
+    <p class="eyebrow reveal">How it works</p>
+    <h2 class="reveal">Seven locks. One trip. Zero spreadsheets.</h2>
+
+    <div class="locks">
+      <div class="lock-card reveal">
+        <div class="lock-num">LOCK 01</div>
+        <h3>The dates</h3>
+        <p>Everyone votes. Deadline hits. Calendar's blocked. Done.</p>
+      </div>
+      <div class="lock-card reveal delay-1">
+        <div class="lock-num">LOCK 02</div>
+        <h3>The destination</h3>
+        <p>Three options, one winner, no more "we should do Cabo... or Nashville?"</p>
+      </div>
+      <div class="lock-card reveal delay-2">
+        <div class="lock-num">LOCK 03</div>
+        <h3>The stay</h3>
+        <p>Lodging picked, deposit collected from everyone — not just from you.</p>
+      </div>
+      <div class="lock-card reveal">
+        <div class="lock-num">LOCK 04</div>
+        <h3>The plan</h3>
+        <p>Activities, dinners, the boat — everything reserved, nothing in a notes app.</p>
+      </div>
+      <div class="lock-card reveal delay-1">
+        <div class="lock-num">LOCK 05</div>
+        <h3>The money</h3>
+        <p>Funds held in a flock account. Not your Venmo. Not your problem.</p>
+      </div>
+      <div class="lock-card reveal delay-2">
+        <div class="lock-num">LOCK 06</div>
+        <h3>The day</h3>
+        <p>Itinerary in everyone's pocket. Works offline. Day-of, you just show up.</p>
+      </div>
+      <div class="lock-card reveal">
+        <div class="lock-num">LOCK 07</div>
+        <h3>The memories</h3>
+        <p>Trip wraps. Photos pool. The crew already wants to do it again.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="final" id="join">
+  <h2 class="reveal">Stop chasing Venmos.<br /><span class="lock-it">Lock it in.</span></h2>
+  <p class="sub reveal delay-1">Early access opens this fall. The first 500 flocks travel free.</p>
+
+  <form class="signup reveal delay-2" name="waitlist" method="POST" action="https://formsubmit.co/ajax/mcarr4412@gmail.com" onsubmit="return submitForm(event)">
+    <input type="hidden" name="_subject" value="🪶 New fLOCK waitlist signup" />
+    <input type="hidden" name="_template" value="table" />
+    <input type="hidden" name="_captcha" value="false" />
+    <input type="hidden" name="source" value="footer" />
+    <p style="display:none"><label>Don't fill this out: <input name="_honey" /></label></p>
+    <input type="email" name="email" placeholder="your@email.com" required />
+    <button type="submit">Lock me in →</button>
+  </form>
+</section>
+
+<footer>
+  <div class="word"><span style="font-size:0.92em">f</span><span class="lock">LOCK</span></div>
+  <p>Group Travel. Locked In. · ourflock.travel</p>
+</footer>
+
+<script>
+  // Nav scroll state
+  const navEl = document.querySelector('nav');
+  window.addEventListener('scroll', () => {
+    navEl.classList.toggle('scrolled', window.scrollY > 20);
+  });
+
+  // Reveal-on-scroll
+  const io = new IntersectionObserver((entries) => {
+    entries.forEach(e => { if (e.isIntersecting) e.target.classList.add('visible'); });
+  }, { threshold: 0.1 });
+  document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+  // Form — POSTs to FormSubmit.co AJAX endpoint, then shows the locked-in state
+  function submitForm(e) {
+    e.preventDefault();
+    const form = e.target;
+    const button = form.querySelector('button');
+    const originalText = button.textContent;
+
+    const payload = {};
+    new FormData(form).forEach((v, k) => { payload[k] = v; });
+
+    button.disabled = true;
+    button.textContent = 'Locking in…';
+
+    fetch(form.action, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+      body: JSON.stringify(payload)
+    })
+      .then((res) => res.json())
+      .then((data) => {
+        if (data && (data.success === 'true' || data.success === true)) {
+          button.textContent = 'Locked in ✓';
+          button.style.background = 'var(--flock-teal)';
+          form.querySelector('input[name="email"]').value = '';
+        } else {
+          throw new Error(data && data.message ? data.message : 'Submit failed');
+        }
+        setTimeout(() => {
+          button.textContent = originalText;
+          button.style.background = '';
+          button.disabled = false;
+        }, 2800);
+      })
+      .catch((err) => {
+        console.error(err);
+        button.textContent = 'Try again';
+        button.style.background = '#dc2626';
+        setTimeout(() => {
+          button.textContent = originalText;
+          button.style.background = '';
+          button.disabled = false;
+        }, 2800);
+      });
+
+    return false;
+  }
+</script>
+
+</body></html>
